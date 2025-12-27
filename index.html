@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordlist Generator Pro</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23007bff'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: rgba(255,255,255,0.03);
+            --glass-border: rgba(255,255,255,0.04);
+            --muted: #9aa6b2;
+            --accent: #00d1d1;
+            --accent-2: #c08cff;
+            --success: #2ee6a3;
+            --danger: #ff6b6b;
+            --warning: #ffb347;
+            --glass-blur: 8px;
+            --card-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --mono-font: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+        }
+        
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --panel: rgba(255,255,255,0.8);
+            --glass-border: rgba(0,0,0,0.08);
+            --muted: #64748b;
+            --accent: #0ea5e9;
+            --accent-2: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        
+        [data-theme="light"] body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(14, 165, 233, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(248, 250, 252, 0.1) 100%);
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .container {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+        
+        [data-theme="light"] .header {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(139, 92, 246, 0.04) 100%);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .header h1 {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .header p {
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .credit-text {
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .credit-name {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .credit-name::after {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+        
+        [data-theme="light"] .status-chip {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .status-chip.idle {
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .status-chip.running {
+            color: var(--accent);
+            border-color: rgba(14, 165, 233, 0.2);
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        [data-theme="light"] .status-chip.error {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.05);
+        }
+        
+        [data-theme="light"] .status-chip.success {
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        
+        [data-theme="light"] .theme-toggle {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .theme-toggle:hover {
+            background: rgba(14, 165, 233, 0.1);
+            border-color: rgba(14, 165, 233, 0.3);
+        }
+        
+        [data-theme="light"] .theme-toggle:focus {
+            outline: 3px solid rgba(14, 165, 233, 0.2);
+        }
+        
+        [data-theme="light"] .tabs {
+            background: var(--panel);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .tab-button {
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .tab-button:hover {
+            background: rgba(14, 165, 233, 0.05);
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .tab-button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        [data-theme="light"] .tab-content {
+            background: var(--panel);
+        }
+        
+        [data-theme="light"] .form-group label {
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .form-group input,
+        [data-theme="light"] .form-group textarea,
+        [data-theme="light"] .form-group select {
+            background: rgba(255, 255, 255, 0.8);
+            color: #1e293b;
+            border: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .form-group input:focus,
+        [data-theme="light"] .form-group textarea:focus,
+        [data-theme="light"] .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        [data-theme="light"] .form-group input:hover,
+        [data-theme="light"] .form-group textarea:hover,
+        [data-theme="light"] .form-group select:hover {
+            border-color: rgba(14, 165, 233, 0.3);
+            background: rgba(255, 255, 255, 0.85);
+        }
+        
+        [data-theme="light"] .form-group small {
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .checkbox-item {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .checkbox-item:hover {
+            background: rgba(14, 165, 233, 0.05);
+            border-color: rgba(14, 165, 233, 0.3);
+        }
+        
+        [data-theme="light"] .checkbox-item label {
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .button {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.12), rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(14, 165, 233, 0.18);
+            color: #1e293b;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.06);
+        }
+        
+        [data-theme="light"] .button:hover:not(:disabled) {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(139, 92, 246, 0.08));
+            border-color: rgba(14, 165, 233, 0.3);
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12);
+        }
+        
+        [data-theme="light"] .button:focus {
+            outline: 3px solid rgba(14, 165, 233, 0.12);
+        }
+        
+        [data-theme="light"] .button.secondary {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--muted);
+        }
+        
+        [data-theme="light"] .button.secondary:hover:not(:disabled) {
+            background: rgba(14, 165, 233, 0.05);
+            border-color: rgba(14, 165, 233, 0.2);
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .button.danger {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.06));
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+        
+        [data-theme="light"] .button.danger:hover:not(:disabled) {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.08));
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        
+        [data-theme="light"] .button.success {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.06));
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+        
+        [data-theme="light"] .button.success:hover:not(:disabled) {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.08));
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        
+        [data-theme="light"] .preview-area {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(248, 250, 252, 0.6));
+            border: 1px solid var(--glass-border);
+            color: #1e293b;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        [data-theme="light"] .preview-area::-webkit-scrollbar-track {
+            background: rgba(248, 250, 252, 0.8);
+        }
+        
+        [data-theme="light"] .preview-area::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.3);
+        }
+        
+        [data-theme="light"] .preview-area::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.5);
+        }
+        
+        [data-theme="light"] .section-heading {
+            color: #1e293b;
+            border-bottom: 2px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .collapsible-section {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .collapsible-header {
+            background: var(--panel);
+            color: #1e293b;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .collapsible-header:hover {
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        [data-theme="light"] .collapsible-header::after {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .collapsible-content {
+            background: rgba(248, 250, 252, 0.5);
+            color: #1e293b;
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .progress-bar {
+            background: rgba(248, 250, 252, 0.8);
+        }
+        
+        [data-theme="light"] .progress-text {
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .notification {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: #1e293b;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        [data-theme="light"] .notification.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+        
+        [data-theme="light"] .notification.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+        
+        [data-theme="light"] .notification.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+            border-color: rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+        }
+        
+        [data-theme="light"] .notification.info {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(14, 165, 233, 0.1));
+            border-color: rgba(14, 165, 233, 0.3);
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .card {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        [data-theme="light"] .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        [data-theme="light"] .card h3 {
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .help-modal-content {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        [data-theme="light"] .help-modal-header {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(139, 92, 246, 0.05));
+            color: #1e293b;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        [data-theme="light"] .help-modal-header h3 {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .help-modal-close {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .help-modal-close:hover {
+            background: rgba(14, 165, 233, 0.1);
+            border-color: rgba(14, 165, 233, 0.3);
+        }
+        
+        [data-theme="light"] .help-section {
+            background: rgba(248, 250, 252, 0.5);
+            border-left: 4px solid var(--accent);
+        }
+        
+        [data-theme="light"] .help-section h4 {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .help-section p {
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .help-example {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--glass-border);
+            color: #1e293b;
+        }
+        
+        [data-theme="light"] .help-example strong {
+            color: var(--accent);
+        }
+        
+        [data-theme="light"] .help-tip {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        [data-theme="light"] .help-tip strong {
+            color: var(--success);
+        }
+        
+        [data-theme="light"] .help-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        [data-theme="light"] .help-warning strong {
+            color: var(--warning);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(0, 209, 209, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(192, 140, 255, 0.03) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.05) 100%);
+            color: #e9fbff;
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            background: var(--panel);
+            border-radius: var(--card-radius);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(var(--glass-blur));
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, rgba(0, 209, 209, 0.1) 0%, rgba(192, 140, 255, 0.05) 100%);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(0, 209, 209, 0.02), transparent);
+            pointer-events: none;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: -0.025em;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-top: 0.25rem;
+        }
+        
+        .credit-text {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            text-transform: lowercase;
+        }
+        
+        .credit-name {
+            color: var(--accent);
+            font-weight: 600;
+            font-family: var(--mono-font);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            position: relative;
+        }
+        
+        .credit-name::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            opacity: 0.6;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid var(--glass-border);
+            background: var(--panel);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .status-chip.idle {
+            color: var(--muted);
+        }
+        
+        .status-chip.running {
+            color: var(--accent);
+            border-color: rgba(0, 209, 209, 0.2);
+            background: rgba(0, 209, 209, 0.05);
+        }
+        
+        .status-chip.error {
+            color: var(--danger);
+            border-color: rgba(255, 107, 107, 0.2);
+            background: rgba(255, 107, 107, 0.05);
+        }
+        
+        .status-chip.success {
+            color: var(--success);
+            border-color: rgba(46, 230, 163, 0.2);
+            background: rgba(46, 230, 163, 0.05);
+        }
+        
+        .theme-toggle {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--accent);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            backdrop-filter: blur(var(--glass-blur));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(0, 209, 209, 0.1);
+            border-color: rgba(0, 209, 209, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .theme-toggle:focus {
+            outline: 3px solid rgba(0, 209, 209, 0.2);
+            outline-offset: 2px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--panel);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--muted);
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .tab-button:hover {
+            background: rgba(0, 209, 209, 0.05);
+            color: var(--accent);
+        }
+        
+        .tab-button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: rgba(0, 209, 209, 0.05);
+        }
+        
+        .tab-button.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 2rem;
+            background: var(--panel);
+            min-height: 600px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #e9fbff;
+            font-size: 0.875rem;
+            letter-spacing: 0.025em;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: var(--transition);
+            background: rgba(0, 0, 0, 0.2);
+            color: #e9fbff;
+            font-family: var(--font-family);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 209, 209, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group input:hover,
+        .form-group textarea:hover,
+        .form-group select:hover {
+            border-color: rgba(0, 209, 209, 0.3);
+            background: rgba(0, 0, 0, 0.25);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: var(--mono-font);
+        }
+        
+        .form-group small {
+            color: var(--muted);
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            transition: var(--transition);
+            background: var(--panel);
+            cursor: pointer;
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .checkbox-item:hover {
+            background: rgba(0, 209, 209, 0.05);
+            border-color: rgba(0, 209, 209, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            color: #e9fbff;
+            font-size: 0.875rem;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+        }
+        
+        .input-group .form-group {
+            flex: 1;
+        }
+        
+        .button {
+            background: linear-gradient(90deg, rgba(0, 209, 209, 0.12), rgba(192, 140, 255, 0.06));
+            border: 1px solid rgba(0, 209, 209, 0.18);
+            color: #e9fbff;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+            font-family: var(--font-family);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(var(--glass-blur));
+            box-shadow: 0 6px 18px rgba(0, 209, 209, 0.06);
+        }
+        
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 209, 209, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .button:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        
+        .button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 209, 209, 0.12);
+            background: linear-gradient(90deg, rgba(0, 209, 209, 0.18), rgba(192, 140, 255, 0.08));
+            border-color: rgba(0, 209, 209, 0.3);
+        }
+        
+        .button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .button:focus {
+            outline: 3px solid rgba(0, 209, 209, 0.12);
+            outline-offset: 2px;
+        }
+        
+        .button:disabled {
+            background: rgba(154, 166, 178, 0.1);
+            border-color: rgba(154, 166, 178, 0.2);
+            color: var(--muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        
+        .button.secondary {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--muted);
+            box-shadow: none;
+        }
+        
+        .button.secondary:hover:not(:disabled) {
+            background: rgba(0, 209, 209, 0.05);
+            border-color: rgba(0, 209, 209, 0.2);
+            color: var(--accent);
+        }
+        
+        .button.danger {
+            background: linear-gradient(90deg, rgba(255, 107, 107, 0.12), rgba(255, 107, 107, 0.06));
+            border-color: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+        }
+        
+        .button.danger:hover:not(:disabled) {
+            background: linear-gradient(90deg, rgba(255, 107, 107, 0.18), rgba(255, 107, 107, 0.08));
+            border-color: rgba(255, 107, 107, 0.4);
+        }
+        
+        .button.success {
+            background: linear-gradient(90deg, rgba(46, 230, 163, 0.12), rgba(46, 230, 163, 0.06));
+            border-color: rgba(46, 230, 163, 0.3);
+            color: #2ee6a3;
+        }
+        
+        .button.success:hover:not(:disabled) {
+            background: linear-gradient(90deg, rgba(46, 230, 163, 0.18), rgba(46, 230, 163, 0.08));
+            border-color: rgba(46, 230, 163, 0.4);
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preview-area {
+            background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0.35));
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 300px;
+            font-family: var(--mono-font);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            max-height: 500px;
+            color: #cfeef8;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .preview-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .preview-area::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        
+        .preview-area::-webkit-scrollbar-thumb {
+            background: rgba(0, 209, 209, 0.3);
+            border-radius: 4px;
+        }
+        
+        .preview-area::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 209, 209, 0.5);
+        }
+        
+        .section-heading {
+            color: #e9fbff;
+            border-bottom: 2px solid var(--glass-border);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        
+        .collapsible-section {
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            background: var(--panel);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .collapsible-header {
+            background: var(--panel);
+            padding: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #e9fbff;
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .collapsible-header:hover {
+            background: rgba(0, 209, 209, 0.05);
+        }
+        
+        .collapsible-header::after {
+            content: '▼';
+            transition: var(--transition);
+            color: var(--accent);
+        }
+        
+        .collapsible-header.active::after {
+            transform: rotate(180deg);
+        }
+        
+        .collapsible-content {
+            display: none;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.1);
+            color: #e9fbff;
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        .collapsible-content.active {
+            display: block;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-container.show {
+            display: block;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+            border: none;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-radius: 3px;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+            border-radius: 3px;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-weight: 500;
+            color: #e9fbff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            color: #e9fbff;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: var(--transition);
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, rgba(46, 230, 163, 0.2), rgba(46, 230, 163, 0.1));
+            border-color: rgba(46, 230, 163, 0.3);
+            color: #2ee6a3;
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 107, 107, 0.1));
+            border-color: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+        }
+        
+        .notification.warning {
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.2), rgba(255, 179, 71, 0.1));
+            border-color: rgba(255, 179, 71, 0.3);
+            color: #ffb347;
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, rgba(0, 209, 209, 0.2), rgba(0, 209, 209, 0.1));
+            border-color: rgba(0, 209, 209, 0.3);
+            color: var(--accent);
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .status-indicator.success {
+            background: rgba(46, 230, 163, 0.1);
+            color: var(--success);
+        }
+        
+        .status-indicator.error {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+        }
+        
+        .status-indicator.warning {
+            background: rgba(255, 179, 71, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-indicator.info {
+            background: rgba(0, 209, 209, 0.1);
+            color: var(--accent);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+        
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #e9fbff;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 0.5rem;
+                border-radius: 8px;
+            }
+            
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.25rem;
+            }
+            
+            .header p {
+                font-size: 0.875rem;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                padding: 0;
+            }
+            
+            .tab-button {
+                border-bottom: 1px solid var(--glass-border);
+                border-right: none;
+                border-radius: 0;
+            }
+            
+            .tab-content {
+                padding: 1.5rem;
+                min-height: auto;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .notification {
+                right: 1rem;
+                left: 1rem;
+                max-width: none;
+            }
+            
+            .preview-area {
+                min-height: 200px;
+                max-height: 300px;
+            }
+        }
+        
+        /* Help Modal Styles */
+        .help-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+        }
+        
+        .help-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .help-modal-content {
+            background: var(--panel);
+            border-radius: var(--card-radius);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            max-width: 800px;
+            max-height: 90vh;
+            width: 90%;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(var(--glass-blur));
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .help-modal-header {
+            background: linear-gradient(135deg, rgba(0, 209, 209, 0.1), rgba(192, 140, 255, 0.05));
+            color: #e9fbff;
+            padding: 1.5rem;
+            border-radius: var(--card-radius) var(--card-radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .help-modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .help-modal-close {
+            background: var(--panel);
+            border: 1px solid var(--glass-border);
+            color: var(--accent);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .help-modal-close:hover {
+            background: rgba(0, 209, 209, 0.1);
+            border-color: rgba(0, 209, 209, 0.3);
+        }
+        
+        .help-modal-body {
+            padding: 2rem;
+        }
+        
+        .help-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .help-section h4 {
+            color: var(--accent);
+            margin: 0 0 1rem 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .help-section p {
+            margin: 0.5rem 0;
+            color: #e9fbff;
+            line-height: 1.6;
+        }
+        
+        .help-example {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: var(--mono-font);
+            font-size: 0.875rem;
+            color: #cfeef8;
+            overflow-x: auto;
+        }
+        
+        .help-example strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .help-tip {
+            background: linear-gradient(135deg, rgba(46, 230, 163, 0.1), rgba(46, 230, 163, 0.05));
+            border: 1px solid rgba(46, 230, 163, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .help-tip::before {
+            content: "💡 ";
+            font-size: 1.2rem;
+        }
+        
+        .help-tip strong {
+            color: var(--success);
+        }
+        
+        .help-warning {
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.1), rgba(255, 179, 71, 0.05));
+            border: 1px solid rgba(255, 179, 71, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .help-warning::before {
+            content: "⚠️ ";
+            font-size: 1.2rem;
+        }
+        
+        .help-warning strong {
+            color: var(--warning);
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.25rem;
+            }
+            
+            .tab-content {
+                padding: 1rem;
+            }
+            
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                padding: 0.75rem;
+                font-size: 0.875rem;
+            }
+            
+            .button {
+                padding: 0.75rem 1rem;
+                font-size: 0.75rem;
+            }
+            
+            .help-modal-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+            
+            .help-modal-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>Wordlist Generator Pro</h1>
+                <p>Professional cyber-security wordlist generation</p>
+                <div class="credit-text">made by <span class="credit-name">DarCy</span></div>
+            </div>
+            <div class="header-controls">
+                <div class="status-chip" id="worker-status">
+                    <span>⚡</span>
+                    <span>Ready</span>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('wordlist-generator', event)">Wordlist Generator</button>
+            <button class="tab-button" onclick="showTab('advanced-features', event)">Advanced Features</button>
+            <button class="tab-button" onclick="showTab('web-crawler', event)">Web Crawler</button>
+        </div>
+
+        <!-- Tab 1: Wordlist Generator -->
+        <div id="wordlist-generator" class="tab-content active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 class="section-heading" style="margin-bottom: 0;">Basic Wordlist Generator</h2>
+                <button class="button secondary" onclick="showBasicHelp()" style="padding: 8px 16px; font-size: 14px;">
+                    📖 Help & Guidelines
+                </button>
+            </div>
+            
+            <!-- Base Words Input -->
+            <div class="form-group">
+                <label for="base-words">Base Words / Phrases:</label>
+                <textarea id="base-words" placeholder="Enter base words or phrases, one per line..."></textarea>
+            </div>
+
+            <!-- Additional Keywords -->
+            <div class="form-group">
+                <label for="additional-keywords">Additional Keywords:</label>
+                <input type="text" id="additional-keywords" placeholder="Enter keywords separated by commas">
+            </div>
+
+            <!-- Target Name -->
+            <div class="form-group">
+                <label for="target-name">Target Name:</label>
+                <input type="text" id="target-name" placeholder="Enter target name">
+            </div>
+
+            <!-- Transformation Options -->
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="capitalize-first">
+                    <label for="capitalize-first">Capitalize first letter</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="leetspeak">
+                    <label for="leetspeak">Apply leetspeak</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="append-numbers">
+                    <label for="append-numbers">Append numbers (0-99)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="append-years">
+                    <label for="append-years">Append years (1900-2100)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="append-date">
+                    <label for="append-date">Append current date</label>
+                </div>
+            </div>
+
+            <!-- Prefix and Suffix -->
+            <div class="input-group">
+                <div class="form-group">
+                    <label for="prefix">Prefix:</label>
+                    <input type="text" id="prefix" placeholder="Enter prefix">
+                </div>
+                <div class="form-group">
+                    <label for="suffix">Suffix:</label>
+                    <input type="text" id="suffix" placeholder="Enter suffix">
+                </div>
+            </div>
+
+            <!-- Numbers Only Option -->
+            <div class="card">
+                <h3>Numbers-Only Wordlist</h3>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="numbers-only">
+                    <label for="numbers-only">Generate numbers only</label>
+                </div>
+                <div class="input-group" id="numbers-only-inputs" style="display: none;">
+                    <div class="form-group">
+                        <label for="min-digits">Min digits:</label>
+                        <input type="number" id="min-digits" value="1" min="1" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="max-digits">Max digits:</label>
+                        <input type="number" id="max-digits" value="4" min="1" max="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress and Status -->
+            <div class="progress-container" id="basic-progress">
+                <div class="progress-text" id="basic-progress-text">Ready to generate...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="basic-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Preview Area -->
+            <div class="form-group">
+                <label>Preview:</label>
+                <div class="preview-area" id="preview-area">Generated words will appear here...</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="button" onclick="generateBasicWordlist()" id="generate-basic-btn">
+                    <span class="spinner" id="basic-spinner" style="display: none;"></span>
+                    Generate Wordlist
+                </button>
+                <button class="button secondary" onclick="downloadBasicWordlist()" id="download-basic-btn" disabled>
+                    Download Wordlist
+                </button>
+                <button class="button danger" onclick="stopBasicGeneration()" id="stop-basic-btn" style="display: none;">
+                    Stop Generation
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Advanced Features -->
+        <div id="advanced-features" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 class="section-heading" style="margin-bottom: 0;">Advanced Features</h2>
+                <button class="button secondary" onclick="showAdvancedHelp()" style="padding: 8px 16px; font-size: 14px;">
+                    📖 Help & Guidelines
+                </button>
+            </div>
+            
+            <!-- Base Words Input (reused from Tab 1) -->
+            <div class="form-group">
+                <label for="advanced-base-words">Base Words / Phrases:</label>
+                <textarea id="advanced-base-words" placeholder="Enter base words or phrases, one per line..."></textarea>
+            </div>
+
+            <!-- Additional Keywords -->
+            <div class="form-group">
+                <label for="advanced-keywords">Additional Keywords:</label>
+                <input type="text" id="advanced-keywords" placeholder="Enter keywords separated by commas">
+            </div>
+
+            <!-- Target Name -->
+            <div class="form-group">
+                <label for="advanced-target-name">Target Name:</label>
+                <input type="text" id="advanced-target-name" placeholder="Enter target name">
+            </div>
+
+            <!-- Pattern Templates -->
+            <div class="collapsible-section">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    Pattern Templates
+                </div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="pattern-template">Pattern Template:</label>
+                        <input type="text" id="pattern-template" placeholder="e.g., {word}{number}, {prefix}{word}{suffix}">
+                        <small>Available placeholders: {word}, {prefix}, {suffix}, {number}, {year}</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regex Filtering -->
+            <div class="collapsible-section">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    Regex Filtering
+                </div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="regex-filter">Regex Pattern:</label>
+                        <input type="text" id="regex-filter" placeholder="e.g., ^[a-z]+$ (only lowercase letters)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Leetspeak -->
+            <div class="collapsible-section">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    Custom Leetspeak Mapping
+                </div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="custom-leetspeak">Custom Mappings:</label>
+                        <textarea id="custom-leetspeak" placeholder="a->@,s->$,e->3,o->0"></textarea>
+                        <small>Format: letter->replacement, separated by commas</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shuffle and Combinations -->
+            <div class="collapsible-section">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    Shuffle & Combinations
+                </div>
+                <div class="collapsible-content">
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="shuffle-words">
+                            <label for="shuffle-words">Shuffle wordlist</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="generate-combinations">
+                            <label for="generate-combinations">Generate word combinations</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="generate-permutations">
+                            <label for="generate-permutations">Generate word permutations</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="combination-length">Max combination length:</label>
+                        <input type="number" id="combination-length" value="2" min="2" max="5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multiple Prefixes/Suffixes -->
+            <div class="collapsible-section">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    Multiple Prefixes & Suffixes
+                </div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="multiple-prefixes">Prefixes:</label>
+                        <textarea id="multiple-prefixes" placeholder="Enter prefixes, one per line"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="multiple-suffixes">Suffixes:</label>
+                        <textarea id="multiple-suffixes" placeholder="Enter suffixes, one per line"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress and Status -->
+            <div class="progress-container" id="advanced-progress">
+                <div class="progress-text" id="advanced-progress-text">Ready to generate...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="advanced-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Preview Area -->
+            <div class="form-group">
+                <label>Preview:</label>
+                <div class="preview-area" id="advanced-preview">Generated words will appear here...</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="button" onclick="generateAdvancedWordlist()" id="generate-advanced-btn">
+                    <span class="spinner" id="advanced-spinner" style="display: none;"></span>
+                    Generate Advanced Wordlist
+                </button>
+                <button class="button secondary" onclick="downloadAdvancedWordlist()" id="download-advanced-btn" disabled>
+                    Download Advanced Wordlist
+                </button>
+                <button class="button danger" onclick="stopAdvancedGeneration()" id="stop-advanced-btn" style="display: none;">
+                    Stop Generation
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 3: Web Crawler -->
+        <div id="web-crawler" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 class="section-heading" style="margin-bottom: 0;">Web Crawler</h2>
+                <button class="button secondary" onclick="showCrawlerHelp()" style="padding: 8px 16px; font-size: 14px;">
+                    📖 Help & Guidelines
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3>Extract Words from Web Pages</h3>
+                <div class="form-group">
+                    <label for="crawl-url">URL to Crawl:</label>
+                    <input type="url" id="crawl-url" placeholder="https://example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="crawl-depth">Crawl Depth:</label>
+                    <select id="crawl-depth">
+                        <option value="1">1 (Current page only)</option>
+                        <option value="2">2 (Current page + linked pages)</option>
+                        <option value="3">3 (Deep crawl)</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="crawl-links">
+                        <label for="crawl-links">Follow internal links</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="crawl-images">
+                        <label for="crawl-images">Extract from image alt text</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="crawl-meta">
+                        <label for="crawl-meta">Extract from meta tags</label>
+                    </div>
+                </div>
+
+                <!-- Progress and Status -->
+                <div class="progress-container" id="crawl-progress">
+                    <div class="progress-text" id="crawl-progress-text">Ready to crawl...</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="crawl-progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="form-group">
+                    <label>Extracted Words:</label>
+                    <div class="preview-area" id="crawl-preview">Extracted words will appear here...</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button class="button" onclick="startCrawl()" id="crawl-btn">
+                        <span class="spinner" id="crawl-spinner" style="display: none;"></span>
+                        Start Crawling
+                    </button>
+                    <button class="button secondary" onclick="downloadCrawlResults()" id="download-crawl-btn" disabled>
+                        Download Results
+                    </button>
+                    <button class="button danger" onclick="stopCrawl()" id="stop-crawl-btn" style="display: none;">
+                        Stop Crawling
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="help-modal">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h3>📖 Advanced Features Help & Guidelines</h3>
+                <button class="help-modal-close" onclick="hideAdvancedHelp()">&times;</button>
+            </div>
+            <div class="help-modal-body">
+                <div class="help-section">
+                    <h4>🎯 Overview</h4>
+                    <p>The Advanced Features tab provides powerful tools for creating sophisticated wordlists with patterns, filters, and transformations. Each section builds upon the previous one to create complex word combinations.</p>
+                </div>
+
+                <div class="help-section">
+                    <h4>📝 Base Words & Keywords</h4>
+                    <p><strong>Purpose:</strong> Foundation words that will be transformed and combined.</p>
+                    <p><strong>How to use:</strong> Enter one word or phrase per line. These will be the building blocks for all transformations.</p>
+                    <div class="help-example">
+<strong>Example:</strong>
+password
+admin
+user123
+company_name
+                    </div>
+                    <div class="help-tip">
+                        <strong>Tip:</strong> Include common passwords, usernames, company names, and any target-specific information.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔧 Pattern Templates</h4>
+                    <p><strong>Purpose:</strong> Create custom word patterns using placeholders.</p>
+                    <p><strong>Available placeholders:</strong></p>
+                    <ul>
+                        <li><code>{word}</code> - Base word</li>
+                        <li><code>{prefix}</code> - User-defined prefix</li>
+                        <li><code>{suffix}</code> - User-defined suffix</li>
+                        <li><code>{number}</code> - Numbers 0-99</li>
+                        <li><code>{year}</code> - Years 1900-2100</li>
+                    </ul>
+                    <div class="help-example">
+<strong>Example patterns:</strong>
+{word}{number}          → password01, admin99
+{prefix}{word}{suffix}  → 2023password!, admin2024
+{word}{year}           → password2024, admin2023
+                    </div>
+                    <div class="help-tip">
+                        <strong>Tip:</strong> Combine multiple placeholders for complex patterns. The system will generate all possible combinations.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔍 Regex Filtering</h4>
+                    <p><strong>Purpose:</strong> Filter generated words using regular expressions.</p>
+                    <p><strong>How to use:</strong> Enter a regex pattern to keep only matching words.</p>
+                    <div class="help-example">
+<strong>Common patterns:</strong>
+^[a-z]+$              → Only lowercase letters
+^[A-Z][a-z]+$         → Only capitalized words
+^.{8,}$              → Only words 8+ characters
+^[a-z]+[0-9]+$       → Letters followed by numbers
+                    </div>
+                    <div class="help-warning">
+                        <strong>Warning:</strong> Invalid regex patterns will cause errors. Test your patterns with online regex testers first.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔤 Custom Leetspeak Mapping</h4>
+                    <p><strong>Purpose:</strong> Define custom character substitutions for leetspeak.</p>
+                    <p><strong>Format:</strong> letter->replacement, separated by commas</p>
+                    <div class="help-example">
+<strong>Example mappings:</strong>
+a->@,s->$,e->3,o->0,t->7,l->1
+
+<strong>Result:</strong>
+password → p@$$w0rd
+admin → @dm1n
+                    </div>
+                    <div class="help-tip">
+                        <strong>Tip:</strong> Use common leetspeak substitutions that your target might use. Multiple mappings can be applied to the same word.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔄 Shuffle & Combinations</h4>
+                    <p><strong>Shuffle:</strong> Randomize the order of generated words.</p>
+                    <p><strong>Combinations:</strong> Generate all possible combinations of words.</p>
+                    <p><strong>Permutations:</strong> Generate all possible arrangements of words.</p>
+                    <div class="help-example">
+<strong>Example with words: [admin, user, 123]</strong>
+
+<strong>Combinations (length 2):</strong>
+admin, user
+admin, 123
+user, 123
+
+<strong>Permutations (length 2):</strong>
+admin, user
+user, admin
+admin, 123
+123, admin
+user, 123
+123, user
+                    </div>
+                    <div class="help-warning">
+                        <strong>Warning:</strong> Combinations and permutations can generate millions of words. Use with caution and set reasonable limits.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔗 Multiple Prefixes & Suffixes</h4>
+                    <p><strong>Purpose:</strong> Apply multiple prefixes and suffixes to base words.</p>
+                    <p><strong>How to use:</strong> Enter one prefix/suffix per line. Each will be applied to every base word.</p>
+                    <div class="help-example">
+<strong>Prefixes:</strong>
+2023
+2024
+!
+@
+
+<strong>Suffixes:</strong>
+!
+123
+admin
+test
+
+<strong>Result:</strong>
+2023password!
+2023password123
+2023passwordadmin
+2024password!
+2024password123
+...
+                    </div>
+                    <div class="help-tip">
+                        <strong>Tip:</strong> Use common prefixes like years, symbols, and suffixes like numbers or common words.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>⚡ Performance Tips</h4>
+                    <div class="help-tip">
+                        <strong>Memory Management:</strong> Large combinations can consume significant memory. Start with small test sets before generating large wordlists.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Progressive Testing:</strong> Test each feature individually before combining multiple transformations.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Regex Optimization:</strong> Use specific regex patterns to filter early and reduce processing time.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🎯 Best Practices</h4>
+                    <ol>
+                        <li><strong>Start Simple:</strong> Begin with basic words and gradually add complexity.</li>
+                        <li><strong>Test Incrementally:</strong> Test each feature separately before combining.</li>
+                        <li><strong>Use Filters:</strong> Apply regex filters to reduce irrelevant words.</li>
+                        <li><strong>Monitor Size:</strong> Check the preview to estimate final wordlist size.</li>
+                        <li><strong>Save Progress:</strong> Download intermediate results for large generations.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Basic Help Modal -->
+    <div id="basic-help-modal" class="help-modal">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h3>📖 Basic Wordlist Generator Help & Guidelines</h3>
+                <button class="help-modal-close" onclick="hideBasicHelp()">&times;</button>
+            </div>
+            <div class="help-modal-body">
+                <div class="help-section">
+                    <h4>🎯 Overview</h4>
+                    <p>The Basic Wordlist Generator is perfect for creating simple, effective wordlists for password cracking, username enumeration, and other security testing purposes. It provides essential transformations and combinations without overwhelming complexity.</p>
+                </div>
+
+                <div class="help-section">
+                    <h4>📝 Input Fields</h4>
+                    <p><strong>Base Words/Phrases:</strong> Enter one word or phrase per line. These are your foundation words that will be transformed.</p>
+                    <p><strong>Additional Keywords:</strong> Enter keywords separated by commas for quick addition.</p>
+                    <p><strong>Target Name:</strong> Add a specific target name (company, person, etc.) to include in the wordlist.</p>
+                    <div class="help-example">
+<strong>Example Base Words:</strong>
+password
+admin
+user123
+company_name
+target_org
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔧 Transformation Options</h4>
+                    <p><strong>Capitalize first letter:</strong> Converts "password" to "Password"</p>
+                    <p><strong>Apply leetspeak:</strong> Converts letters to numbers/symbols (a→@, e→3, etc.)</p>
+                    <p><strong>Append numbers:</strong> Adds numbers 00-99 to each word</p>
+                    <p><strong>Append years:</strong> Adds years 1900-2100 to each word</p>
+                    <p><strong>Append current date:</strong> Adds current date in various formats</p>
+                    <div class="help-example">
+<strong>Example transformations for "password":</strong>
+Password (capitalized)
+p@ssw0rd (leetspeak)
+password01, password99 (with numbers)
+password2024, password2023 (with years)
+password20241201 (with current date)
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔗 Prefixes & Suffixes</h4>
+                    <p>Add consistent prefixes or suffixes to all words in your wordlist.</p>
+                    <div class="help-example">
+<strong>Example with prefix "2024" and suffix "!":</strong>
+2024password!
+2024admin!
+2024user123!
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔢 Numbers-Only Mode</h4>
+                    <p>Generate pure numeric wordlists for PIN cracking or numeric password testing.</p>
+                    <p><strong>Min/Max digits:</strong> Set the range of digits (e.g., 1-4 digits generates 0000-9999)</p>
+                    <div class="help-example">
+<strong>Example with 1-3 digits:</strong>
+0, 1, 2, ..., 99, 100, 101, ..., 999
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>💡 Best Practices</h4>
+                    <div class="help-tip">
+                        <strong>Start with known information:</strong> Include company names, employee names, common passwords, and target-specific terms.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Use realistic combinations:</strong> Focus on combinations that people actually use in passwords.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Test incrementally:</strong> Start with basic words, then add transformations one by one.
+                    </div>
+                    <div class="help-warning">
+                        <strong>Memory considerations:</strong> Large wordlists can consume significant memory. Use the preview to estimate size before generating.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🎯 Common Use Cases</h4>
+                    <ol>
+                        <li><strong>Password Cracking:</strong> Generate wordlists for brute force attacks</li>
+                        <li><strong>Username Enumeration:</strong> Create lists of potential usernames</li>
+                        <li><strong>Directory Brute Forcing:</strong> Generate directory names for web application testing</li>
+                        <li><strong>API Testing:</strong> Create parameter values for API fuzzing</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crawler Help Modal -->
+    <div id="crawler-help-modal" class="help-modal">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h3>📖 Web Crawler Help & Guidelines</h3>
+                <button class="help-modal-close" onclick="hideCrawlerHelp()">&times;</button>
+            </div>
+            <div class="help-modal-body">
+                <div class="help-section">
+                    <h4>🎯 Overview</h4>
+                    <p>The Web Crawler extracts meaningful words from web pages to create targeted wordlists. It's perfect for gathering domain-specific terminology, company information, and context-relevant words for security testing.</p>
+                </div>
+
+                <div class="help-section">
+                    <h4>🌐 URL Configuration</h4>
+                    <p><strong>URL to Crawl:</strong> Enter the target website URL. The system will automatically add https:// if not specified.</p>
+                    <p><strong>Crawl Depth:</strong> Choose how deep to crawl from the starting page.</p>
+                    <div class="help-example">
+<strong>Supported URL formats:</strong>
+youtube.com
+https://example.com
+https://target-company.com/about
+                    </div>
+                    <div class="help-tip">
+                        <strong>Tip:</strong> Start with the main page or specific sections like /about, /team, or /products for better results.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>⚙️ Crawl Options</h4>
+                    <p><strong>Follow internal links:</strong> Crawl linked pages within the same domain</p>
+                    <p><strong>Extract from image alt text:</strong> Include text from image alt attributes</p>
+                    <p><strong>Extract from meta tags:</strong> Include keywords and descriptions from meta tags</p>
+                    <div class="help-warning">
+                        <strong>Note:</strong> The crawler uses a proxy service to bypass CORS restrictions. Some websites may block automated requests.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔍 Word Extraction Process</h4>
+                    <p>The crawler intelligently extracts words by:</p>
+                    <ol>
+                        <li>Removing unwanted elements (ads, navigation, scripts)</li>
+                        <li>Focusing on content areas (headings, paragraphs, articles)</li>
+                        <li>Filtering out common stop words</li>
+                        <li>Keeping only meaningful words (3+ characters, alphabetic)</li>
+                        <li>Removing duplicates</li>
+                    </ol>
+                    <div class="help-example">
+<strong>Example extraction:</strong>
+From: "Welcome to our company website. We provide excellent services."
+Extracted: welcome, company, website, provide, excellent, services
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>💡 Best Practices</h4>
+                    <div class="help-tip">
+                        <strong>Choose relevant pages:</strong> Target pages with meaningful content like company info, team pages, or product descriptions.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Use appropriate depth:</strong> Start with depth 1 for single pages, use depth 2-3 for comprehensive crawling.
+                    </div>
+                    <div class="help-tip">
+                        <strong>Review results:</strong> Always review extracted words and filter out irrelevant terms.
+                    </div>
+                    <div class="help-warning">
+                        <strong>Respect robots.txt:</strong> Be mindful of website crawling policies and rate limits.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🎯 Common Use Cases</h4>
+                    <ol>
+                        <li><strong>Company Research:</strong> Extract company-specific terminology for targeted attacks</li>
+                        <li><strong>Employee Information:</strong> Gather names and roles from team pages</li>
+                        <li><strong>Product Names:</strong> Extract product and service names for testing</li>
+                        <li><strong>Technical Terms:</strong> Gather domain-specific technical vocabulary</li>
+                        <li><strong>Location Data:</strong> Extract location names and addresses</li>
+                    </ol>
+                </div>
+
+                <div class="help-section">
+                    <h4>⚠️ Important Notes</h4>
+                    <div class="help-warning">
+                        <strong>Proxy Service:</strong> The crawler uses a local proxy server. Ensure the server is running on port 8000.
+                    </div>
+                    <div class="help-warning">
+                        <strong>Rate Limiting:</strong> Some websites may block or limit automated requests. Use reasonable delays between requests.
+                    </div>
+                    <div class="help-warning">
+                        <strong>Legal Considerations:</strong> Only crawl websites you have permission to test. Respect robots.txt and terms of service.
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h4>🔧 Troubleshooting</h4>
+                    <p><strong>Common issues and solutions:</strong></p>
+                    <ul>
+                        <li><strong>"Proxy service unavailable":</strong> Start the local server using start-server.bat or start-server.sh</li>
+                        <li><strong>"No content found":</strong> The website may be blocking requests or using heavy JavaScript</li>
+                        <li><strong>"Request timeout":</strong> The website is slow or unresponsive. Try a different URL</li>
+                        <li><strong>"Network error":</strong> Check your internet connection and try again</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="wordlist-generator-pro.js"></script>
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.querySelector('.theme-toggle');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        });
+
+        // Tab switching
+        function showTab(tabName, event) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            if (event) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Collapsible sections
+        function toggleCollapsible(header) {
+            const content = header.nextElementSibling;
+            const isActive = content.classList.contains('active');
+            
+            // Close all other collapsible sections
+            document.querySelectorAll('.collapsible-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.collapsible-header').forEach(h => h.classList.remove('active'));
+            
+            // Toggle current section
+            if (!isActive) {
+                content.classList.add('active');
+                header.classList.add('active');
+            }
+        }
+
+        // Numbers-only toggle
+        document.getElementById('numbers-only').addEventListener('change', function() {
+            const inputs = document.getElementById('numbers-only-inputs');
+            inputs.style.display = this.checked ? 'flex' : 'none';
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            // Hide notification
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => container.removeChild(notification), 300);
+            }, duration);
+        }
+
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            showNotification(`Error: ${e.message}`, 'error');
+        });
+
+        // Help modal functions
+        function showAdvancedHelp() {
+            const modal = document.getElementById('help-modal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function hideAdvancedHelp() {
+            const modal = document.getElementById('help-modal');
+            modal.classList.remove('show');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        function showBasicHelp() {
+            const modal = document.getElementById('basic-help-modal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function hideBasicHelp() {
+            const modal = document.getElementById('basic-help-modal');
+            modal.classList.remove('show');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        function showCrawlerHelp() {
+            const modal = document.getElementById('crawler-help-modal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function hideCrawlerHelp() {
+            const modal = document.getElementById('crawler-help-modal');
+            modal.classList.remove('show');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('help-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideAdvancedHelp();
+            }
+        });
+
+        document.getElementById('basic-help-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideBasicHelp();
+            }
+        });
+
+        document.getElementById('crawler-help-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideCrawlerHelp();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideAdvancedHelp();
+                hideBasicHelp();
+                hideCrawlerHelp();
+            }
+        });
+
+        // Web Crawler functionality
+        let crawlResults = [];
+        let isCrawling = false;
+
+        /**
+         * Normalize URL to ensure it has proper protocol
+         */
+        function normalizeUrl(url) {
+            url = url.trim();
+            
+            // If URL doesn't start with http:// or https://, add https://
+            if (!url.match(/^https?:\/\//i)) {
+                url = 'https://' + url;
+            }
+            
+            return url;
+        }
+        
+        /**
+         * Validate URL format
+         */
+        function isValidUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                return urlObj.protocol === 'http:' || urlObj.protocol === 'https:';
+            } catch (error) {
+                return false;
+            }
+        }
+
+        /**
+         * Fetch page content through local proxy server
+         */
+        async function fetchPageThroughProxy(url) {
+            const proxyUrl = `http://localhost:8000/proxy?url=${encodeURIComponent(url)}`;
+            
+            // Create AbortController for timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+            
+            try {
+                const response = await fetch(proxyUrl, {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    }
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    // Try to parse error response
+                    try {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || `Proxy request failed: ${response.status} ${response.statusText}`);
+                    } catch (parseError) {
+                        throw new Error(`Proxy request failed: ${response.status} ${response.statusText}`);
+                    }
+                }
+                
+                // Get the HTML content directly
+                const html = await response.text();
+                
+                if (!html || html.trim().length === 0) {
+                    throw new Error('No content received from the page');
+                }
+                
+                return html;
+                
+            } catch (error) {
+                clearTimeout(timeoutId);
+                
+                if (error.name === 'AbortError') {
+                    throw new Error('Request timeout. The website might be slow or unresponsive.');
+                }
+                
+                throw error;
+            }
+        }
+
+        async function startCrawl() {
+            const urlInput = document.getElementById('crawl-url').value.trim();
+            if (!urlInput) {
+                showNotification('Please enter a URL to crawl', 'warning');
+                return;
+            }
+
+            if (isCrawling) {
+                showNotification('Crawling already in progress', 'warning');
+                return;
+            }
+
+            // Normalize URL
+            const normalizedUrl = normalizeUrl(urlInput);
+            
+            // Validate URL
+            if (!isValidUrl(normalizedUrl)) {
+                showNotification('Please enter a valid URL (e.g., youtube.com or https://example.com)', 'error');
+                return;
+            }
+            
+            isCrawling = true;
+            const crawlBtn = document.getElementById('crawl-btn');
+            const spinner = document.getElementById('crawl-spinner');
+            const progressContainer = document.getElementById('crawl-progress');
+            const progressText = document.getElementById('crawl-progress-text');
+            const progressFill = document.getElementById('crawl-progress-fill');
+            const stopBtn = document.getElementById('stop-crawl-btn');
+            const downloadBtn = document.getElementById('download-crawl-btn');
+
+            // Update UI
+            crawlBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            progressContainer.classList.add('show');
+            stopBtn.style.display = 'inline-block';
+            downloadBtn.disabled = true;
+
+            try {
+                // Step 1: Start crawling
+                progressText.textContent = 'Crawling started...';
+                progressFill.style.width = '10%';
+                await new Promise(resolve => setTimeout(resolve, 500)); // Brief pause for UX
+
+                // Step 2: Fetch content through proxy
+                progressText.textContent = `Fetching content from ${normalizedUrl}...`;
+                progressFill.style.width = '30%';
+                
+                // Show a brief message about using proxy
+                if (normalizedUrl !== urlInput) {
+                    showNotification(`Normalized URL: ${normalizedUrl}`, 'info', 3000);
+                }
+                
+                const html = await fetchPageThroughProxy(normalizedUrl);
+                
+                // Step 3: Extract text
+                progressText.textContent = 'Extracting text...';
+                progressFill.style.width = '60%';
+                
+                // Step 4: Process words
+                progressText.textContent = 'Processing words...';
+                progressFill.style.width = '80%';
+
+                // Extract words from HTML
+                const words = extractWordsFromHTML(html);
+                crawlResults = [...new Set(words)]; // Remove duplicates
+
+                // Step 5: Complete
+                progressText.textContent = `Crawl complete: ${crawlResults.length.toLocaleString()} unique words`;
+                progressFill.style.width = '100%';
+
+                // Update preview
+                updateCrawlPreview();
+
+                showNotification(`Successfully extracted ${crawlResults.length.toLocaleString()} words from ${normalizedUrl}`, 'success');
+                downloadBtn.disabled = false;
+
+            } catch (error) {
+                console.error('Crawl error:', error);
+                
+                let errorMessage = 'Crawl failed';
+                if (error.message.includes('Proxy request failed')) {
+                    errorMessage = 'Proxy service unavailable. Please try again later.';
+                } else if (error.message.includes('HTTP')) {
+                    errorMessage = `Website returned an error: ${error.message}`;
+                } else if (error.message.includes('No content')) {
+                    errorMessage = 'No content found on the page. The site might be blocking requests.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage = 'Network error. Please check your internet connection.';
+                } else {
+                    errorMessage = `Crawl failed: ${error.message}`;
+                }
+                
+                showNotification(errorMessage, 'error');
+                progressText.textContent = 'Crawl failed';
+                progressFill.style.width = '0%';
+            } finally {
+                isCrawling = false;
+                crawlBtn.disabled = false;
+                spinner.style.display = 'none';
+                stopBtn.style.display = 'none';
+            }
+        }
+
+        function stopCrawl() {
+            isCrawling = false;
+            showNotification('Crawling stopped', 'warning');
+        }
+
+        function extractWordsFromHTML(html) {
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // Remove unwanted elements
+                const unwantedSelectors = [
+                    'script', 'style', 'noscript', 'iframe', 'object', 'embed',
+                    'nav', 'header', 'footer', 'aside', 'nav', 'menu',
+                    '.ad', '.advertisement', '.ads', '.banner', '.popup',
+                    '.cookie', '.privacy', '.terms', '.legal'
+                ];
+                
+                unwantedSelectors.forEach(selector => {
+                    const elements = doc.querySelectorAll(selector);
+                    elements.forEach(el => el.remove());
+                });
+                
+                // Get text content from specific elements that likely contain meaningful content
+                const contentSelectors = [
+                    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                    'p', 'div', 'span', 'article', 'section',
+                    'main', 'content', '.content', '.post', '.article'
+                ];
+                
+                let text = '';
+                contentSelectors.forEach(selector => {
+                    const elements = doc.querySelectorAll(selector);
+                    elements.forEach(el => {
+                        if (el.textContent) {
+                            text += ' ' + el.textContent;
+                        }
+                    });
+                });
+                
+                // Fallback to body text if no content found
+                if (!text.trim()) {
+                    text = doc.body.textContent || '';
+                }
+                
+                // Extract and clean words
+                const words = text
+                    .toLowerCase()
+                    .replace(/[^\w\s]/g, ' ') // Replace non-word characters with spaces
+                    .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+                    .split(/\s+/) // Split by whitespace
+                    .filter(word => {
+                        // Filter words: 3+ characters, alphabetic only, not common stop words
+                        return word.length >= 3 && 
+                               /^[a-z]+$/.test(word) && 
+                               !isStopWord(word);
+                    });
+                
+                return words;
+                
+            } catch (error) {
+                console.error('Error parsing HTML:', error);
+                // Fallback: simple text extraction
+                return html
+                    .replace(/<[^>]*>/g, ' ') // Remove HTML tags
+                    .replace(/[^\w\s]/g, ' ') // Replace non-word characters
+                    .split(/\s+/)
+                    .filter(word => word.length >= 3 && /^[a-z]+$/.test(word));
+            }
+        }
+        
+        /**
+         * Check if word is a common stop word
+         */
+        function isStopWord(word) {
+            const stopWords = new Set([
+                'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his', 'how', 'its', 'may', 'new', 'now', 'old', 'see', 'two', 'way', 'who', 'boy', 'did', 'man', 'men', 'put', 'say', 'she', 'too', 'use', 'any', 'may', 'new', 'now', 'old', 'see', 'two', 'way', 'who', 'boy', 'did', 'man', 'men', 'put', 'say', 'she', 'too', 'use'
+            ]);
+            return stopWords.has(word);
+        }
+
+        function updateCrawlPreview() {
+            const preview = document.getElementById('crawl-preview');
+            const previewWords = crawlResults.slice(0, 100);
+            
+            let previewText = `Extracted ${crawlResults.length.toLocaleString()} unique words.\n\n`;
+            previewText += `Preview (first ${Math.min(100, crawlResults.length)} words):\n\n`;
+            previewText += previewWords.join('\n');
+            
+            if (crawlResults.length > 100) {
+                previewText += `\n\n... and ${(crawlResults.length - 100).toLocaleString()} more words`;
+            }
+            
+            preview.textContent = previewText;
+        }
+
+        function downloadCrawlResults() {
+            if (crawlResults.length === 0) {
+                showNotification('No results to download', 'warning');
+                return;
+            }
+
+            try {
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                const filename = `crawl_results_${timestamp}.txt`;
+                
+                const content = crawlResults.join('\n');
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                URL.revokeObjectURL(url);
+                showNotification(`Downloaded ${crawlResults.length.toLocaleString()} words`, 'success');
+                
+            } catch (error) {
+                showNotification(`Download failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Enhanced Theme Toggle with System Preference Detection
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (html.getAttribute('data-theme') === 'light') {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'dark');
+                // Update icon if it exists
+                if (themeIcon) {
+                    themeIcon.textContent = '🌙';
+                }
+            } else {
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                // Update icon if it exists
+                if (themeIcon) {
+                    themeIcon.textContent = '☀️';
+                }
+            }
+        }
+        
+        // Initialize theme from localStorage or system preference
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'light' || (!savedTheme && !prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'light');
+                // Update icon if it exists
+                if (themeIcon) {
+                    themeIcon.textContent = '☀️';
+                }
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                // Update icon if it exists
+                if (themeIcon) {
+                    themeIcon.textContent = '🌙';
+                }
+            }
+        }
+        
+        // Worker Status Management
+        function setWorkerStatus(status) {
+            const statusChip = document.getElementById('worker-status');
+            
+            // Check if status chip exists before trying to access its elements
+            if (!statusChip) return;
+            
+            const statusText = statusChip.querySelector('span:last-child');
+            const statusIcon = statusChip.querySelector('span:first-child');
+            
+            // Check if child elements exist
+            if (!statusText || !statusIcon) return;
+            
+            // Remove existing status classes
+            statusChip.classList.remove('idle', 'running', 'error', 'success');
+            
+            switch (status) {
+                case 'idle':
+                    statusChip.classList.add('idle');
+                    statusText.textContent = 'Ready';
+                    statusIcon.textContent = '⚡';
+                    break;
+                case 'running':
+                    statusChip.classList.add('running');
+                    statusText.textContent = 'Processing';
+                    statusIcon.textContent = '🔄';
+                    break;
+                case 'error':
+                    statusChip.classList.add('error');
+                    statusText.textContent = 'Error';
+                    statusIcon.textContent = '⚠️';
+                    break;
+                case 'success':
+                    statusChip.classList.add('success');
+                    statusText.textContent = 'Complete';
+                    statusIcon.textContent = '✅';
+                    break;
+            }
+        }
+        
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            setWorkerStatus('idle');
+        });
+        
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+            if (!localStorage.getItem('theme')) {
+                initializeTheme();
+            }
+        });
+    </script>
+</body>
+</html>

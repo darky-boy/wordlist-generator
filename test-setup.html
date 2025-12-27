@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Test - Wordlist Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-pass { background: #d4edda; border-color: #c3e6cb; }
+        .test-fail { background: #f8d7da; border-color: #f5c6cb; }
+        .test-pending { background: #fff3cd; border-color: #ffeaa7; }
+        .status { font-weight: bold; margin-bottom: 10px; }
+        .details { font-size: 14px; color: #666; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .console-output { background: #f8f9fa; border: 1px solid #ddd; padding: 10px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Wordlist Generator Setup Test</h1>
+    <p>This page tests if all components are working correctly in your local environment.</p>
+    
+    <div class="test-section test-pending" id="server-test">
+        <div class="status">🔄 Server Test</div>
+        <div class="details">Testing if files are served correctly...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="js-files-test">
+        <div class="status">🔄 JavaScript Files Test</div>
+        <div class="details">Testing if all JavaScript files load correctly...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="web-worker-test">
+        <div class="status">🔄 Web Worker Test</div>
+        <div class="details">Testing Web Worker functionality...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="cors-test">
+        <div class="status">🔄 CORS Test</div>
+        <div class="details">Testing CORS headers for Web Workers...</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">📊 Test Results</div>
+        <div class="details">
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="testWebWorker()">Test Web Worker</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+        <div id="console-output" class="console-output"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🔗 Quick Links</div>
+        <div class="details">
+            <a href="/" target="_blank">Main Application</a> |
+            <a href="/worker-integration-demo.html" target="_blank">Web Worker Demo</a> |
+            <a href="/index.html" target="_blank">Index Page</a>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            server: false,
+            jsFiles: false,
+            webWorker: false,
+            cors: false
+        };
+        
+        function log(message) {
+            const console = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        function updateTestStatus(testId, passed, message) {
+            const element = document.getElementById(testId);
+            const status = element.querySelector('.status');
+            const details = element.querySelector('.details');
+            
+            if (passed) {
+                element.className = 'test-section test-pass';
+                status.innerHTML = '✅ ' + status.textContent.replace(/🔄|❌/, '');
+                testResults[testId.replace('-test', '')] = true;
+            } else {
+                element.className = 'test-section test-fail';
+                status.innerHTML = '❌ ' + status.textContent.replace(/🔄|✅/, '');
+                testResults[testId.replace('-test', '')] = false;
+            }
+            
+            details.textContent = message;
+        }
+        
+        async function testServer() {
+            log('Testing server response...');
+            try {
+                const response = await fetch('/');
+                if (response.ok) {
+                    updateTestStatus('server-test', true, 'Server responding correctly');
+                    log('✅ Server test passed');
+                } else {
+                    updateTestStatus('server-test', false, 'Server not responding correctly');
+                    log('❌ Server test failed');
+                }
+            } catch (error) {
+                updateTestStatus('server-test', false, 'Server error: ' + error.message);
+                log('❌ Server test error: ' + error.message);
+            }
+        }
+        
+        async function testJSFiles() {
+            log('Testing JavaScript files...');
+            const jsFiles = [
+                'wordlist-generator-enhanced.js',
+                'wordlist-worker.js',
+                'web-worker-integration.js'
+            ];
+            
+            let allLoaded = true;
+            
+            for (const file of jsFiles) {
+                try {
+                    const response = await fetch(file);
+                    if (!response.ok) {
+                        allLoaded = false;
+                        log(`❌ Failed to load ${file}`);
+                    } else {
+                        log(`✅ Loaded ${file}`);
+                    }
+                } catch (error) {
+                    allLoaded = false;
+                    log(`❌ Error loading ${file}: ${error.message}`);
+                }
+            }
+            
+            if (allLoaded) {
+                updateTestStatus('js-files-test', true, 'All JavaScript files loaded successfully');
+            } else {
+                updateTestStatus('js-files-test', false, 'Some JavaScript files failed to load');
+            }
+        }
+        
+        async function testWebWorker() {
+            log('Testing Web Worker...');
+            try {
+                if (typeof Worker === 'undefined') {
+                    updateTestStatus('web-worker-test', false, 'Web Workers not supported in this browser');
+                    log('❌ Web Workers not supported');
+                    return;
+                }
+                
+                const worker = new Worker('wordlist-worker.js');
+                
+                const workerTest = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Worker test timeout'));
+                    }, 5000);
+                    
+                    worker.onmessage = function(e) {
+                        if (e.data.type === 'PONG') {
+                            clearTimeout(timeout);
+                            resolve(true);
+                        }
+                    };
+                    
+                    worker.onerror = function(error) {
+                        clearTimeout(timeout);
+                        reject(error);
+                    };
+                    
+                    worker.postMessage({ type: 'PING' });
+                });
+                
+                await workerTest;
+                worker.terminate();
+                
+                updateTestStatus('web-worker-test', true, 'Web Worker working correctly');
+                log('✅ Web Worker test passed');
+                
+            } catch (error) {
+                updateTestStatus('web-worker-test', false, 'Web Worker error: ' + error.message);
+                log('❌ Web Worker test failed: ' + error.message);
+            }
+        }
+        
+        async function testCORS() {
+            log('Testing CORS headers...');
+            try {
+                const response = await fetch('wordlist-worker.js');
+                const corsHeader = response.headers.get('Access-Control-Allow-Origin');
+                
+                if (corsHeader) {
+                    updateTestStatus('cors-test', true, 'CORS headers present: ' + corsHeader);
+                    log('✅ CORS test passed');
+                } else {
+                    updateTestStatus('cors-test', false, 'CORS headers missing');
+                    log('❌ CORS test failed - no CORS headers');
+                }
+            } catch (error) {
+                updateTestStatus('cors-test', false, 'CORS test error: ' + error.message);
+                log('❌ CORS test error: ' + error.message);
+            }
+        }
+        
+        async function runAllTests() {
+            log('🧪 Starting all tests...');
+            clearConsole();
+            
+            await testServer();
+            await testJSFiles();
+            await testWebWorker();
+            await testCORS();
+            
+            const allPassed = Object.values(testResults).every(result => result);
+            
+            if (allPassed) {
+                log('🎉 All tests passed! Your setup is working correctly.');
+            } else {
+                log('⚠️ Some tests failed. Check the results above.');
+            }
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            log('🚀 Setup test page loaded');
+            log('Click "Run All Tests" to verify your setup');
+        });
+    </script>
+</body>
+</html>

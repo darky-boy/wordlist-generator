@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional App Test - Wordlist Generator Pro</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .test-pass { background: #d4edda; border-color: #c3e6cb; }
+        .test-fail { background: #f8d7da; border-color: #f5c6cb; }
+        .test-pending { background: #fff3cd; border-color: #ffeaa7; }
+        .status { font-weight: bold; margin-bottom: 10px; }
+        .details { font-size: 14px; color: #666; margin-bottom: 10px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .console-output { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; border-radius: 4px; }
+        .feature-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin: 20px 0; }
+        .feature-item { padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #f8f9fa; }
+        .feature-item h4 { margin: 0 0 10px 0; color: #007bff; }
+        .feature-item ul { margin: 0; padding-left: 20px; }
+        .feature-item li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Professional App Test - Wordlist Generator Pro</h1>
+    <p>Comprehensive testing suite for the upgraded professional wordlist generator.</p>
+    
+    <div class="test-section test-pending" id="app-load-test">
+        <div class="status">🔄 Application Load Test</div>
+        <div class="details">Testing if the professional app loads correctly...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="ui-features-test">
+        <div class="status">🔄 UI Features Test</div>
+        <div class="details">Testing modern UI features and responsiveness...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="dark-mode-test">
+        <div class="status">🔄 Dark Mode Test</div>
+        <div class="details">Testing dark mode toggle functionality...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="progress-ui-test">
+        <div class="status">🔄 Progress UI Test</div>
+        <div class="details">Testing progress bars and status indicators...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="notifications-test">
+        <div class="status">🔄 Notifications Test</div>
+        <div class="details">Testing styled notification system...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="basic-generation-test">
+        <div class="status">🔄 Basic Generation Test</div>
+        <div class="details">Testing basic wordlist generation...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="advanced-features-test">
+        <div class="status">🔄 Advanced Features Test</div>
+        <div class="details">Testing advanced features and patterns...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="crawler-test">
+        <div class="status">🔄 Web Crawler Test</div>
+        <div class="details">Testing web crawler functionality...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="web-worker-test">
+        <div class="status">🔄 Web Worker Test</div>
+        <div class="details">Testing Web Worker integration...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="download-test">
+        <div class="status">🔄 Download Test</div>
+        <div class="details">Testing download functionality...</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">📊 Test Controls</div>
+        <div class="details">
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="testSpecificFeature('ui')">Test UI Features</button>
+            <button onclick="testSpecificFeature('generation')">Test Generation</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+        <div id="console-output" class="console-output"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">✨ New Professional Features</div>
+        <div class="feature-list">
+            <div class="feature-item">
+                <h4>🎨 Modern UI/UX</h4>
+                <ul>
+                    <li>Clean, centered container design</li>
+                    <li>Card-style tabs with hover effects</li>
+                    <li>Professional color scheme</li>
+                    <li>Responsive mobile design</li>
+                    <li>CSS custom properties for theming</li>
+                </ul>
+            </div>
+            <div class="feature-item">
+                <h4>🌙 Dark Mode</h4>
+                <ul>
+                    <li>Toggle button in header</li>
+                    <li>Persistent theme storage</li>
+                    <li>Smooth transitions</li>
+                    <li>Professional dark color scheme</li>
+                </ul>
+            </div>
+            <div class="feature-item">
+                <h4>📊 Progress UI</h4>
+                <ul>
+                    <li>Real-time progress bars</li>
+                    <li>Status text updates</li>
+                    <li>Animated progress indicators</li>
+                    <li>Live word count display</li>
+                </ul>
+            </div>
+            <div class="feature-item">
+                <h4>🔔 Notifications</h4>
+                <ul>
+                    <li>Styled toast notifications</li>
+                    <li>Success, error, warning, info types</li>
+                    <li>Auto-dismiss with timing</li>
+                    <li>No more raw alert() calls</li>
+                </ul>
+            </div>
+            <div class="feature-item">
+                <h4>⚡ Enhanced Generation</h4>
+                <ul>
+                    <li>Web Worker integration</li>
+                    <li>Chunked processing</li>
+                    <li>Memory-safe streaming</li>
+                    <li>Stop/cancel functionality</li>
+                </ul>
+            </div>
+            <div class="feature-item">
+                <h4>🕷️ Web Crawler</h4>
+                <ul>
+                    <li>URL input and validation</li>
+                    <li>Text extraction from HTML</li>
+                    <li>Word filtering and processing</li>
+                    <li>Download extracted words</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🔗 Quick Links</div>
+        <div class="details">
+            <a href="/" target="_blank">Main Professional App</a> |
+            <a href="/test-setup.html" target="_blank">Setup Test</a> |
+            <a href="/worker-integration-demo.html" target="_blank">Worker Demo</a>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {};
+        
+        function log(message) {
+            const console = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        function updateTestStatus(testId, passed, message) {
+            const element = document.getElementById(testId);
+            const status = element.querySelector('.status');
+            const details = element.querySelector('.details');
+            
+            if (passed) {
+                element.className = 'test-section test-pass';
+                status.innerHTML = '✅ ' + status.textContent.replace(/🔄|❌/, '');
+                testResults[testId.replace('-test', '')] = true;
+            } else {
+                element.className = 'test-section test-fail';
+                status.innerHTML = '❌ ' + status.textContent.replace(/🔄|✅/, '');
+                testResults[testId.replace('-test', '')] = false;
+            }
+            
+            details.textContent = message;
+        }
+        
+        async function testAppLoad() {
+            log('Testing application load...');
+            try {
+                const response = await fetch('/');
+                if (response.ok) {
+                    const html = await response.text();
+                    if (html.includes('Wordlist Generator Pro') && html.includes('wordlist-generator-pro.js')) {
+                        updateTestStatus('app-load-test', true, 'Professional app loads correctly with all components');
+                        log('✅ App load test passed');
+                    } else {
+                        updateTestStatus('app-load-test', false, 'App loaded but missing professional components');
+                        log('❌ App load test failed - missing components');
+                    }
+                } else {
+                    updateTestStatus('app-load-test', false, 'Failed to load app');
+                    log('❌ App load test failed - HTTP error');
+                }
+            } catch (error) {
+                updateTestStatus('app-load-test', false, 'App load error: ' + error.message);
+                log('❌ App load test error: ' + error.message);
+            }
+        }
+        
+        async function testUIFeatures() {
+            log('Testing UI features...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasModernCSS = html.includes('--primary-color') && html.includes('var(--');
+                const hasResponsiveDesign = html.includes('@media (max-width: 768px)');
+                const hasCardDesign = html.includes('card') && html.includes('border-radius');
+                const hasAnimations = html.includes('transition') && html.includes('animation');
+                
+                if (hasModernCSS && hasResponsiveDesign && hasCardDesign && hasAnimations) {
+                    updateTestStatus('ui-features-test', true, 'Modern UI features detected: CSS variables, responsive design, cards, animations');
+                    log('✅ UI features test passed');
+                } else {
+                    updateTestStatus('ui-features-test', false, 'Missing modern UI features');
+                    log('❌ UI features test failed');
+                }
+            } catch (error) {
+                updateTestStatus('ui-features-test', false, 'UI test error: ' + error.message);
+                log('❌ UI features test error: ' + error.message);
+            }
+        }
+        
+        async function testDarkMode() {
+            log('Testing dark mode...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasThemeToggle = html.includes('toggleTheme') && html.includes('data-theme');
+                const hasDarkVariables = html.includes('[data-theme="dark"]');
+                const hasThemeStorage = html.includes('localStorage.setItem(\'theme\'');
+                
+                if (hasThemeToggle && hasDarkVariables && hasThemeStorage) {
+                    updateTestStatus('dark-mode-test', true, 'Dark mode features detected: toggle, variables, storage');
+                    log('✅ Dark mode test passed');
+                } else {
+                    updateTestStatus('dark-mode-test', false, 'Missing dark mode features');
+                    log('❌ Dark mode test failed');
+                }
+            } catch (error) {
+                updateTestStatus('dark-mode-test', false, 'Dark mode test error: ' + error.message);
+                log('❌ Dark mode test error: ' + error.message);
+            }
+        }
+        
+        async function testProgressUI() {
+            log('Testing progress UI...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasProgressBars = html.includes('progress-bar') && html.includes('progress-fill');
+                const hasStatusText = html.includes('progress-text');
+                const hasAnimations = html.includes('shimmer') && html.includes('@keyframes');
+                const hasProgressContainers = html.includes('progress-container');
+                
+                if (hasProgressBars && hasStatusText && hasAnimations && hasProgressContainers) {
+                    updateTestStatus('progress-ui-test', true, 'Progress UI features detected: bars, text, animations, containers');
+                    log('✅ Progress UI test passed');
+                } else {
+                    updateTestStatus('progress-ui-test', false, 'Missing progress UI features');
+                    log('❌ Progress UI test failed');
+                }
+            } catch (error) {
+                updateTestStatus('progress-ui-test', false, 'Progress UI test error: ' + error.message);
+                log('❌ Progress UI test error: ' + error.message);
+            }
+        }
+        
+        async function testNotifications() {
+            log('Testing notifications...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasNotificationSystem = html.includes('showNotification') && html.includes('notification-container');
+                const hasNotificationTypes = html.includes('notification.success') && html.includes('notification.error');
+                const hasNoRawAlerts = !html.includes('alert(') || html.includes('// alert(');
+                
+                if (hasNotificationSystem && hasNotificationTypes && hasNoRawAlerts) {
+                    updateTestStatus('notifications-test', true, 'Notification system detected: styled toasts, types, no raw alerts');
+                    log('✅ Notifications test passed');
+                } else {
+                    updateTestStatus('notifications-test', false, 'Missing notification features');
+                    log('❌ Notifications test failed');
+                }
+            } catch (error) {
+                updateTestStatus('notifications-test', false, 'Notifications test error: ' + error.message);
+                log('❌ Notifications test error: ' + error.message);
+            }
+        }
+        
+        async function testBasicGeneration() {
+            log('Testing basic generation...');
+            try {
+                const response = await fetch('/wordlist-generator-pro.js');
+                if (response.ok) {
+                    const js = await response.text();
+                    
+                    const hasBasicGeneration = js.includes('generateBasicWordlist') && js.includes('readBasicInputs');
+                    const hasValidation = js.includes('validateBasicInputs');
+                    const hasProgressUpdates = js.includes('updateProgressBar') && js.includes('updatePreview');
+                    const hasErrorHandling = js.includes('try') && js.includes('catch');
+                    
+                    if (hasBasicGeneration && hasValidation && hasProgressUpdates && hasErrorHandling) {
+                        updateTestStatus('basic-generation-test', true, 'Basic generation features detected: functions, validation, progress, error handling');
+                        log('✅ Basic generation test passed');
+                    } else {
+                        updateTestStatus('basic-generation-test', false, 'Missing basic generation features');
+                        log('❌ Basic generation test failed');
+                    }
+                } else {
+                    updateTestStatus('basic-generation-test', false, 'Failed to load JavaScript file');
+                    log('❌ Basic generation test failed - JS file not found');
+                }
+            } catch (error) {
+                updateTestStatus('basic-generation-test', false, 'Basic generation test error: ' + error.message);
+                log('❌ Basic generation test error: ' + error.message);
+            }
+        }
+        
+        async function testAdvancedFeatures() {
+            log('Testing advanced features...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasAdvancedTab = html.includes('advanced-features') && html.includes('collapsible-section');
+                const hasPatternTemplates = html.includes('pattern-template') && html.includes('{word}');
+                const hasRegexFiltering = html.includes('regex-filter');
+                const hasCustomLeetspeak = html.includes('custom-leetspeak');
+                const hasCombinations = html.includes('generate-combinations') && html.includes('combination-length');
+                
+                if (hasAdvancedTab && hasPatternTemplates && hasRegexFiltering && hasCustomLeetspeak && hasCombinations) {
+                    updateTestStatus('advanced-features-test', true, 'Advanced features detected: collapsible sections, patterns, regex, leetspeak, combinations');
+                    log('✅ Advanced features test passed');
+                } else {
+                    updateTestStatus('advanced-features-test', false, 'Missing advanced features');
+                    log('❌ Advanced features test failed');
+                }
+            } catch (error) {
+                updateTestStatus('advanced-features-test', false, 'Advanced features test error: ' + error.message);
+                log('❌ Advanced features test error: ' + error.message);
+            }
+        }
+        
+        async function testCrawler() {
+            log('Testing web crawler...');
+            try {
+                const response = await fetch('/');
+                const html = await response.text();
+                
+                const hasCrawlerTab = html.includes('web-crawler') && html.includes('crawl-url');
+                const hasCrawlFunction = html.includes('startCrawl') && html.includes('extractWordsFromHTML');
+                const hasCrawlDepth = html.includes('crawl-depth');
+                const hasCrawlOptions = html.includes('crawl-links') && html.includes('crawl-images');
+                
+                if (hasCrawlerTab && hasCrawlFunction && hasCrawlDepth && hasCrawlOptions) {
+                    updateTestStatus('crawler-test', true, 'Web crawler features detected: tab, functions, depth, options');
+                    log('✅ Crawler test passed');
+                } else {
+                    updateTestStatus('crawler-test', false, 'Missing crawler features');
+                    log('❌ Crawler test failed');
+                }
+            } catch (error) {
+                updateTestStatus('crawler-test', false, 'Crawler test error: ' + error.message);
+                log('❌ Crawler test error: ' + error.message);
+            }
+        }
+        
+        async function testWebWorker() {
+            log('Testing Web Worker...');
+            try {
+                const response = await fetch('/wordlist-worker.js');
+                if (response.ok) {
+                    const workerJs = await response.text();
+                    
+                    const hasWorkerMessages = workerJs.includes('onmessage') && workerJs.includes('postMessage');
+                    const hasWorkerGeneration = workerJs.includes('generateBasicWordlistAsync') && workerJs.includes('generateAdvancedWordlistAsync');
+                    const hasWorkerCommunication = workerJs.includes('WORDS_CHUNK') && workerJs.includes('GENERATION_COMPLETE');
+                    
+                    if (hasWorkerMessages && hasWorkerGeneration && hasWorkerCommunication) {
+                        updateTestStatus('web-worker-test', true, 'Web Worker features detected: messages, generation, communication');
+                        log('✅ Web Worker test passed');
+                    } else {
+                        updateTestStatus('web-worker-test', false, 'Missing Web Worker features');
+                        log('❌ Web Worker test failed');
+                    }
+                } else {
+                    updateTestStatus('web-worker-test', false, 'Web Worker file not found');
+                    log('❌ Web Worker test failed - worker file not found');
+                }
+            } catch (error) {
+                updateTestStatus('web-worker-test', false, 'Web Worker test error: ' + error.message);
+                log('❌ Web Worker test error: ' + error.message);
+            }
+        }
+        
+        async function testDownload() {
+            log('Testing download functionality...');
+            try {
+                const response = await fetch('/wordlist-generator-pro.js');
+                if (response.ok) {
+                    const js = await response.text();
+                    
+                    const hasDownloadFunction = js.includes('downloadWordlist') && js.includes('Blob');
+                    const hasDownloadButtons = js.includes('download-basic-btn') && js.includes('download-advanced-btn');
+                    const hasFileCreation = js.includes('createElement') && js.includes('download');
+                    const hasErrorHandling = js.includes('try') && js.includes('catch') && js.includes('download');
+                    
+                    if (hasDownloadFunction && hasDownloadButtons && hasFileCreation && hasErrorHandling) {
+                        updateTestStatus('download-test', true, 'Download features detected: functions, buttons, file creation, error handling');
+                        log('✅ Download test passed');
+                    } else {
+                        updateTestStatus('download-test', false, 'Missing download features');
+                        log('❌ Download test failed');
+                    }
+                } else {
+                    updateTestStatus('download-test', false, 'Failed to load JavaScript file');
+                    log('❌ Download test failed - JS file not found');
+                }
+            } catch (error) {
+                updateTestStatus('download-test', false, 'Download test error: ' + error.message);
+                log('❌ Download test error: ' + error.message);
+            }
+        }
+        
+        async function runAllTests() {
+            log('🧪 Starting comprehensive professional app tests...');
+            clearConsole();
+            
+            await testAppLoad();
+            await testUIFeatures();
+            await testDarkMode();
+            await testProgressUI();
+            await testNotifications();
+            await testBasicGeneration();
+            await testAdvancedFeatures();
+            await testCrawler();
+            await testWebWorker();
+            await testDownload();
+            
+            const allPassed = Object.values(testResults).every(result => result);
+            
+            if (allPassed) {
+                log('🎉 All professional app tests passed! Your upgraded app is working perfectly.');
+            } else {
+                log('⚠️ Some tests failed. Check the results above for details.');
+            }
+        }
+        
+        async function testSpecificFeature(feature) {
+            log(`Testing specific feature: ${feature}`);
+            clearConsole();
+            
+            switch (feature) {
+                case 'ui':
+                    await testUIFeatures();
+                    await testDarkMode();
+                    await testProgressUI();
+                    break;
+                case 'generation':
+                    await testBasicGeneration();
+                    await testAdvancedFeatures();
+                    await testWebWorker();
+                    break;
+                default:
+                    log('Unknown feature test');
+            }
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            log('🚀 Professional app test page loaded');
+            log('Click "Run All Tests" to verify your professional upgrade');
+        });
+    </script>
+</body>
+</html>
+

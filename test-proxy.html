@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy Test - Wordlist Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .test-pass { background: #d4edda; border-color: #c3e6cb; }
+        .test-fail { background: #f8d7da; border-color: #f5c6cb; }
+        .test-pending { background: #fff3cd; border-color: #ffeaa7; }
+        .status { font-weight: bold; margin-bottom: 10px; }
+        .details { font-size: 14px; color: #666; margin-bottom: 10px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .console-output { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; font-family: monospace; font-size: 12px; max-height: 400px; overflow-y: auto; border-radius: 4px; }
+        .url-test { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+        .url-test input { width: 300px; padding: 8px; margin-right: 10px; }
+        .response-preview { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Proxy Server Test</h1>
+    <p>Test the new local proxy server functionality for CORS-free web crawling.</p>
+    
+    <div class="test-section test-pending" id="proxy-connection-test">
+        <div class="status">🔄 Proxy Connection Test</div>
+        <div class="details">Testing local proxy server connection...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="proxy-validation-test">
+        <div class="status">🔄 URL Validation Test</div>
+        <div class="details">Testing URL validation and error handling...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="proxy-content-test">
+        <div class="status">🔄 Content Fetching Test</div>
+        <div class="details">Testing content fetching through proxy...</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🧪 Live Proxy Test</div>
+        <div class="details">
+            <div class="url-test">
+                <input type="text" id="test-url" placeholder="Enter URL to test" value="https://httpbin.org/html">
+                <button onclick="testLiveProxy()">Test Live Proxy</button>
+            </div>
+            <div id="live-test-results" style="display: none;">
+                <h4>Response Preview:</h4>
+                <div id="response-preview" class="response-preview"></div>
+                <h4>Test Results:</h4>
+                <div id="live-test-output" class="console-output"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">📊 Test Controls</div>
+        <div class="details">
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="testProxyConnection()">Test Connection</button>
+            <button onclick="testUrlValidation()">Test Validation</button>
+            <button onclick="testContentFetching()">Test Content</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+        <div id="console-output" class="console-output"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🔗 Quick Links</div>
+        <div class="details">
+            <a href="/" target="_blank">Main Application</a> |
+            <a href="/test-crawler.html" target="_blank">Crawler Test</a> |
+            <a href="/test-professional-app.html" target="_blank">Professional App Test</a>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const console = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        function updateTestStatus(testId, passed, message) {
+            const element = document.getElementById(testId);
+            const status = element.querySelector('.status');
+            const details = element.querySelector('.details');
+            
+            if (passed) {
+                element.className = 'test-section test-pass';
+                status.innerHTML = '✅ ' + status.textContent.replace(/🔄|❌/, '');
+            } else {
+                element.className = 'test-section test-fail';
+                status.innerHTML = '❌ ' + status.textContent.replace(/🔄|✅/, '');
+            }
+            
+            details.textContent = message;
+        }
+        
+        async function testProxyConnection() {
+            log('Testing proxy server connection...');
+            
+            try {
+                const testUrl = 'http://localhost:8000/proxy?url=https://httpbin.org/html';
+                log(`Testing proxy with URL: ${testUrl}`);
+                
+                const response = await fetch(testUrl);
+                
+                if (response.ok) {
+                    const content = await response.text();
+                    if (content.includes('Herman Melville')) {
+                        log('✅ Proxy connection successful - received test content');
+                        updateTestStatus('proxy-connection-test', true, 'Local proxy server is working correctly');
+                    } else {
+                        log('❌ Proxy returned unexpected content');
+                        updateTestStatus('proxy-connection-test', false, 'Proxy returned unexpected content');
+                    }
+                } else {
+                    log(`❌ Proxy request failed: ${response.status} ${response.statusText}`);
+                    updateTestStatus('proxy-connection-test', false, `Proxy request failed: ${response.status}`);
+                }
+                
+            } catch (error) {
+                log(`❌ Proxy connection test failed: ${error.message}`);
+                updateTestStatus('proxy-connection-test', false, `Connection failed: ${error.message}`);
+            }
+        }
+        
+        async function testUrlValidation() {
+            log('Testing URL validation...');
+            
+            const testCases = [
+                { url: '', expected: 400, description: 'Missing URL parameter' },
+                { url: 'invalid-url', expected: 400, description: 'Invalid URL format' },
+                { url: 'ftp://example.com', expected: 400, description: 'Invalid protocol' },
+                { url: 'https://httpbin.org/html', expected: 200, description: 'Valid HTTPS URL' },
+                { url: 'http://httpbin.org/html', expected: 200, description: 'Valid HTTP URL' }
+            ];
+            
+            let allPassed = true;
+            
+            for (const testCase of testCases) {
+                try {
+                    const proxyUrl = `http://localhost:8000/proxy?url=${encodeURIComponent(testCase.url)}`;
+                    const response = await fetch(proxyUrl);
+                    
+                    if (response.status === testCase.expected) {
+                        log(`✅ ${testCase.description}: ${response.status}`);
+                    } else {
+                        log(`❌ ${testCase.description}: expected ${testCase.expected}, got ${response.status}`);
+                        allPassed = false;
+                    }
+                } catch (error) {
+                    if (testCase.expected === 400) {
+                        log(`✅ ${testCase.description}: Network error (expected for invalid URLs)`);
+                    } else {
+                        log(`❌ ${testCase.description}: ${error.message}`);
+                        allPassed = false;
+                    }
+                }
+            }
+            
+            updateTestStatus('proxy-validation-test', allPassed, 
+                allPassed ? 'All URL validation tests passed' : 'Some URL validation tests failed');
+        }
+        
+        async function testContentFetching() {
+            log('Testing content fetching...');
+            
+            try {
+                const testUrls = [
+                    'https://httpbin.org/html',
+                    'https://httpbin.org/json',
+                    'https://example.com'
+                ];
+                
+                let successCount = 0;
+                
+                for (const testUrl of testUrls) {
+                    try {
+                        const proxyUrl = `http://localhost:8000/proxy?url=${encodeURIComponent(testUrl)}`;
+                        const response = await fetch(proxyUrl);
+                        
+                        if (response.ok) {
+                            const content = await response.text();
+                            log(`✅ Fetched ${content.length} characters from ${testUrl}`);
+                            successCount++;
+                        } else {
+                            log(`❌ Failed to fetch ${testUrl}: ${response.status}`);
+                        }
+                    } catch (error) {
+                        log(`❌ Error fetching ${testUrl}: ${error.message}`);
+                    }
+                }
+                
+                const allPassed = successCount === testUrls.length;
+                updateTestStatus('proxy-content-test', allPassed, 
+                    `Fetched content from ${successCount}/${testUrls.length} URLs`);
+                
+            } catch (error) {
+                log(`❌ Content fetching test failed: ${error.message}`);
+                updateTestStatus('proxy-content-test', false, `Content fetching failed: ${error.message}`);
+            }
+        }
+        
+        async function testLiveProxy() {
+            const url = document.getElementById('test-url').value.trim();
+            if (!url) {
+                alert('Please enter a URL to test');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('live-test-results');
+            const outputDiv = document.getElementById('live-test-output');
+            const previewDiv = document.getElementById('response-preview');
+            
+            resultsDiv.style.display = 'block';
+            outputDiv.innerHTML = 'Testing live proxy...\n';
+            previewDiv.innerHTML = 'Loading...';
+            
+            try {
+                const proxyUrl = `http://localhost:8000/proxy?url=${encodeURIComponent(url)}`;
+                outputDiv.innerHTML += `Proxy URL: ${proxyUrl}\n`;
+                
+                const response = await fetch(proxyUrl);
+                outputDiv.innerHTML += `Response status: ${response.status} ${response.statusText}\n`;
+                
+                if (response.ok) {
+                    const content = await response.text();
+                    outputDiv.innerHTML += `Content length: ${content.length} characters\n`;
+                    outputDiv.innerHTML += `Content type: ${response.headers.get('content-type')}\n`;
+                    
+                    // Show preview of content
+                    const preview = content.substring(0, 1000);
+                    previewDiv.innerHTML = preview + (content.length > 1000 ? '\n\n... (truncated)' : '');
+                    
+                    outputDiv.innerHTML += '✅ Live proxy test successful!\n';
+                } else {
+                    const errorText = await response.text();
+                    outputDiv.innerHTML += `❌ Error: ${errorText}\n`;
+                    previewDiv.innerHTML = errorText;
+                }
+                
+            } catch (error) {
+                outputDiv.innerHTML += `❌ Error: ${error.message}\n`;
+                previewDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        async function runAllTests() {
+            log('🧪 Starting proxy server tests...');
+            clearConsole();
+            
+            await testProxyConnection();
+            await testUrlValidation();
+            await testContentFetching();
+            
+            log('🎉 All proxy tests completed!');
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            log('🚀 Proxy test page loaded');
+            log('Click "Run All Tests" to verify proxy functionality');
+        });
+    </script>
+</body>
+</html>
+

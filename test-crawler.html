@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Crawler Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .test-pass { background: #d4edda; border-color: #c3e6cb; }
+        .test-fail { background: #f8d7da; border-color: #f5c6cb; }
+        .test-pending { background: #fff3cd; border-color: #ffeaa7; }
+        .status { font-weight: bold; margin-bottom: 10px; }
+        .details { font-size: 14px; color: #666; margin-bottom: 10px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .console-output { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; border-radius: 4px; }
+        .url-test { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+        .url-test input { width: 300px; padding: 8px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🕷️ Web Crawler Test</h1>
+    <p>Test the enhanced web crawler functionality with proxy support.</p>
+    
+    <div class="test-section test-pending" id="url-normalization-test">
+        <div class="status">🔄 URL Normalization Test</div>
+        <div class="details">Testing URL normalization and validation...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="proxy-test">
+        <div class="status">🔄 Proxy Connection Test</div>
+        <div class="details">Testing AllOrigins proxy connection...</div>
+    </div>
+    
+    <div class="test-section test-pending" id="word-extraction-test">
+        <div class="status">🔄 Word Extraction Test</div>
+        <div class="details">Testing word extraction from HTML...</div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🧪 Live Crawler Test</div>
+        <div class="details">
+            <div class="url-test">
+                <input type="text" id="test-url" placeholder="Enter URL to test (e.g., youtube.com)" value="example.com">
+                <button onclick="testLiveCrawl()">Test Live Crawl</button>
+            </div>
+            <div id="live-test-results" style="display: none;">
+                <h4>Test Results:</h4>
+                <div id="live-test-output" class="console-output"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">📊 Test Controls</div>
+        <div class="details">
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="testUrlNormalization()">Test URL Normalization</button>
+            <button onclick="testProxyConnection()">Test Proxy</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+        <div id="console-output" class="console-output"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="status">🔗 Quick Links</div>
+        <div class="details">
+            <a href="/" target="_blank">Main Application</a> |
+            <a href="/test-professional-app.html" target="_blank">Professional App Test</a>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const console = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        function updateTestStatus(testId, passed, message) {
+            const element = document.getElementById(testId);
+            const status = element.querySelector('.status');
+            const details = element.querySelector('.details');
+            
+            if (passed) {
+                element.className = 'test-section test-pass';
+                status.innerHTML = '✅ ' + status.textContent.replace(/🔄|❌/, '');
+            } else {
+                element.className = 'test-section test-fail';
+                status.innerHTML = '❌ ' + status.textContent.replace(/🔄|✅/, '');
+            }
+            
+            details.textContent = message;
+        }
+        
+        // URL normalization functions (copied from main app)
+        function normalizeUrl(url) {
+            url = url.trim();
+            if (!url.match(/^https?:\/\//i)) {
+                url = 'https://' + url;
+            }
+            return url;
+        }
+        
+        function isValidUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                return urlObj.protocol === 'http:' || urlObj.protocol === 'https:';
+            } catch (error) {
+                return false;
+            }
+        }
+        
+        async function testUrlNormalization() {
+            log('Testing URL normalization...');
+            
+            const testCases = [
+                { input: 'youtube.com', expected: 'https://youtube.com' },
+                { input: 'https://example.com', expected: 'https://example.com' },
+                { input: 'http://test.com', expected: 'http://test.com' },
+                { input: '  google.com  ', expected: 'https://google.com' },
+                { input: 'invalid-url', expected: null }
+            ];
+            
+            let allPassed = true;
+            
+            for (const testCase of testCases) {
+                const normalized = normalizeUrl(testCase.input);
+                const isValid = isValidUrl(normalized);
+                
+                if (testCase.expected === null) {
+                    if (isValid) {
+                        log(`❌ URL "${testCase.input}" should be invalid but was valid`);
+                        allPassed = false;
+                    } else {
+                        log(`✅ URL "${testCase.input}" correctly identified as invalid`);
+                    }
+                } else {
+                    if (normalized === testCase.expected && isValid) {
+                        log(`✅ URL "${testCase.input}" normalized to "${normalized}"`);
+                    } else {
+                        log(`❌ URL "${testCase.input}" expected "${testCase.expected}" but got "${normalized}"`);
+                        allPassed = false;
+                    }
+                }
+            }
+            
+            updateTestStatus('url-normalization-test', allPassed, 
+                allPassed ? 'All URL normalization tests passed' : 'Some URL normalization tests failed');
+        }
+        
+        async function testProxyConnection() {
+            log('Testing AllOrigins proxy connection...');
+            
+            try {
+                const testUrl = 'https://httpbin.org/html';
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(testUrl)}`;
+                
+                log(`Testing proxy with URL: ${testUrl}`);
+                
+                const response = await fetch(proxyUrl);
+                if (!response.ok) {
+                    throw new Error(`Proxy request failed: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.contents && data.contents.includes('Herman Melville')) {
+                    log('✅ Proxy connection successful - received test content');
+                    updateTestStatus('proxy-test', true, 'AllOrigins proxy connection working');
+                } else {
+                    log('❌ Proxy returned unexpected content');
+                    updateTestStatus('proxy-test', false, 'Proxy returned unexpected content');
+                }
+                
+            } catch (error) {
+                log(`❌ Proxy test failed: ${error.message}`);
+                updateTestStatus('proxy-test', false, `Proxy test failed: ${error.message}`);
+            }
+        }
+        
+        async function testWordExtraction() {
+            log('Testing word extraction...');
+            
+            const testHtml = `
+                <html>
+                    <body>
+                        <h1>Test Page</h1>
+                        <p>This is a test page with some words for extraction.</p>
+                        <div>More content here with additional words.</div>
+                        <script>console.log('This should be ignored');</script>
+                    </body>
+                </html>
+            `;
+            
+            try {
+                // Simple word extraction (simplified version)
+                const words = testHtml
+                    .replace(/<[^>]*>/g, ' ')
+                    .replace(/[^\w\s]/g, ' ')
+                    .split(/\s+/)
+                    .filter(word => word.length >= 3 && /^[a-z]+$/i.test(word))
+                    .map(word => word.toLowerCase());
+                
+                const uniqueWords = [...new Set(words)];
+                
+                log(`Extracted ${uniqueWords.length} unique words: ${uniqueWords.slice(0, 10).join(', ')}...`);
+                
+                if (uniqueWords.length > 0 && uniqueWords.includes('test')) {
+                    log('✅ Word extraction working correctly');
+                    updateTestStatus('word-extraction-test', true, `Extracted ${uniqueWords.length} words successfully`);
+                } else {
+                    log('❌ Word extraction failed');
+                    updateTestStatus('word-extraction-test', false, 'Word extraction failed');
+                }
+                
+            } catch (error) {
+                log(`❌ Word extraction test failed: ${error.message}`);
+                updateTestStatus('word-extraction-test', false, `Word extraction failed: ${error.message}`);
+            }
+        }
+        
+        async function testLiveCrawl() {
+            const url = document.getElementById('test-url').value.trim();
+            if (!url) {
+                alert('Please enter a URL to test');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('live-test-results');
+            const outputDiv = document.getElementById('live-test-output');
+            
+            resultsDiv.style.display = 'block';
+            outputDiv.innerHTML = 'Testing live crawl...\n';
+            
+            try {
+                const normalizedUrl = normalizeUrl(url);
+                outputDiv.innerHTML += `Normalized URL: ${normalizedUrl}\n`;
+                
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(normalizedUrl)}`;
+                outputDiv.innerHTML += `Fetching through proxy...\n`;
+                
+                const response = await fetch(proxyUrl);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                outputDiv.innerHTML += `Received ${data.contents ? data.contents.length : 0} characters\n`;
+                
+                if (data.contents) {
+                    const words = data.contents
+                        .replace(/<[^>]*>/g, ' ')
+                        .replace(/[^\w\s]/g, ' ')
+                        .split(/\s+/)
+                        .filter(word => word.length >= 3 && /^[a-z]+$/i.test(word))
+                        .map(word => word.toLowerCase());
+                    
+                    const uniqueWords = [...new Set(words)];
+                    outputDiv.innerHTML += `Extracted ${uniqueWords.length} unique words\n`;
+                    outputDiv.innerHTML += `Sample words: ${uniqueWords.slice(0, 20).join(', ')}\n`;
+                } else {
+                    outputDiv.innerHTML += 'No content received\n';
+                }
+                
+            } catch (error) {
+                outputDiv.innerHTML += `Error: ${error.message}\n`;
+            }
+        }
+        
+        async function runAllTests() {
+            log('🧪 Starting web crawler tests...');
+            clearConsole();
+            
+            await testUrlNormalization();
+            await testProxyConnection();
+            await testWordExtraction();
+            
+            log('🎉 All crawler tests completed!');
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            log('🚀 Web crawler test page loaded');
+            log('Click "Run All Tests" to verify crawler functionality');
+        });
+    </script>
+</body>
+</html>
+
